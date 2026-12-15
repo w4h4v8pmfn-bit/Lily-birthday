@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Today is LOLY’S birthday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink: #f8e8ee;
+      --bg-blush: #fdf4f7;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --accent: #7a1c3b;
+      --accent-dark: #521026;
+      --text-main: #2d1b22;
+      --text-muted: #6e525d;
+      --border-soft: rgba(122, 28, 59, 0.14);
+      --shadow: 0 14px 35px rgba(82, 16, 38, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top left, #fdeef4 0%, #f5dce6 50%, #fae9ef 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: none;
+      padding: 28px 18px 60px;
+      animation: fadeIn 0.45s ease;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container { max-width: 640px; margin: 0 auto; }
+
+    .hero-card {
+      min-height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 28px;
+      padding: 40px 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .tag {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.1rem, 7vw, 3.3rem);
+      color: var(--accent);
+      line-height: 1.2;
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+
+    .sparkle { font-size: 14px; color: var(--text-muted); margin-bottom: 28px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 15px 34px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(122, 28, 59, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+
+    .quiz-header { text-align: center; margin-bottom: 24px; }
+    .quiz-title { font-size: 28px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .quiz-subtitle { font-size: 15px; color: var(--text-muted); }
+
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-badge {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #fbe7ef;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .q-text { font-size: 18px; font-weight: 700; margin-bottom: 14px; color: var(--text-main); }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      border: 1.5px solid #ead5de;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .option-item:last-child { margin-bottom: 0; }
+    .option-item:hover { border-color: var(--accent); background: #fff9fb; }
+    .option-item input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; cursor: pointer; }
+    .submit-wrap { text-align: center; margin-top: 24px; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 12, 19, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 26px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-emoji { font-size: 52px; margin-bottom: 12px; }
+    .modal-msg { font-size: 19px; font-weight: 800; color: var(--accent); margin-bottom: 20px; line-height: 1.5; }
+
+    .btn-retry {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .celeb-banner {
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 32px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .celeb-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6.5vw, 3rem);
+      color: var(--accent);
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+
+    .section-heading { text-align: center; margin: 28px 0 16px; }
+    .section-heading span { display: block; font-size: 12px; letter-spacing: 2.5px; color: var(--text-muted); }
+    .section-heading h2 { font-size: 24px; color: var(--accent); font-weight: 800; }
+
+    .media-tools {
+      background: #fff;
+      border: 1.5px dashed rgba(122, 28, 59, 0.35);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .media-tools p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .upload-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .upload-label {
+      background: #fbe7ef;
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(122, 28, 59, 0.2);
+    }
+
+    .upload-label input { display: none; }
+
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .memory-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 8px 8px 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-soft);
+    }
+
+    .memory-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 13px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .memory-caption {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .letter-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 26px 22px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .letter-text {
+      white-space: pre-line;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.95;
+    }
+
+    .video-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .video-card video {
+      width: 100%;
+      max-height: 540px;
+      border-radius: 16px;
+      background: #140a0e;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .video-switcher { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+    .vid-btn {
+      background: #fbe7ef;
+      color: var(--accent);
+      border: 1px solid rgba(122, 28, 59, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vid-btn.active { background: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+
+  <section id="heroScreen" class="screen active">
+    <div class="container">
+      <div class="hero-card">
+        <div class="tag">A SPECIAL DAY</div>
+        <h1 class="hero-title">Today is LOLY’S birthday</h1>
+        <div class="sparkle">✨ Let the celebration begin ✨</div>
+        <button class="btn-primary" id="startBtn">ابدأ الكويز ←</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="quizScreen" class="screen">
+    <div class="container">
+      <div class="quiz-header">
+        <div class="quiz-title">✨ Quick Quiz ✨</div>
+        <div class="quiz-subtitle">جاوب صح عشان تعرف تعدي</div>
+      </div>
+
+      <div class="question-card">
+        <span class="q-badge">السؤال الأول</span>
+        <div class="q-text">بتحب ايه أكتر؟</div>
+        <label class="option-item"><input type="radio" name="q1" value="messi" /><span>ميسي</span></label>
+        <label class="option-item"><input type="radio" name="q1" value="mahshi" /><span>محشي ورق عنب</span></label>
+        <label class="option-item"><input type="radio" name="q1" value="ana" /><span>انا</span></label>
+      </div>
+
+      <div class="question-card">
+        <span class="q-badge">السؤال الثاني</span>
+        <div class="q-text">لو جيت في يوم وقولتلك مش قادرة أطبخ.. هتعمل ايه؟</div>
+        <label class="option-item"><input type="radio" name="q2" value="wrong1" /><span>هتقولي أنا جعان قومي اعمليلي أي حاجه</span></label>
+        <label class="option-item"><input type="radio" name="q2" value="correct" /><span>هتقولي ارتاحي يا حبيبتي وناجبيلنا أكل جاهز</span></label>
+        <label class="option-item"><input type="radio" name="q2" value="wrong2" /><span>هتروح تاكل عند مامتك وتسيبني</span></label>
+      </div>
+
+      <div class="question-card">
+        <span class="q-badge">السؤال الثالث</span>
+        <div class="q-text">لو خدت عربيتك( لما نجيب عربيه ان شاء الله) في يوم وخبطها</div>
+        <label class="option-item"><input type="radio" name="q3" value="correct" /><span>فدايا ألف عربية</span></label>
+        <label class="option-item"><input type="radio" name="q3" value="wrong1" /><span>هتقولي إن عادي كده كده الستات مبتعرفش تسوق</span></label>
+        <label class="option-item"><input type="radio" name="q3" value="wrong2" /><span>هتزعل وتقولي مش هدهالك تاني</span></label>
+      </div>
+
+      <div class="submit-wrap">
+        <button class="btn-primary" id="submitQuizBtn">تأكيد الإجابات</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="popupModal" class="modal-overlay">
+    <div class="modal-box">
+      <div id="popupEmoji" class="modal-emoji">🤬</div>
+      <div id="popupMessage" class="modal-msg"></div>
+      <button class="btn-retry" id="retryBtn">حاول تاني</button>
+    </div>
+  </div>
+
+  <section id="celebrationScreen" class="screen">
+    <div class="container">
+      <div class="celeb-banner">
+        <div class="tag">A CELEBRATION</div>
+        <h1 class="celeb-title">Today is LOLY’S birthday</h1>
+        <button class="btn-primary" id="celebrateBtn">🎉 CELEBRATE 🎉</button>
+      </div>
+
+      <div class="media-tools">
+        <p>تقدري تختاري صورك وفيديوهاتك مباشرة من التليفون عشان تظهر هنا فوراً:</p>
+        <div class="upload-btns">
+          <label class="upload-label">
+            📷 اختاري الصور
+            <input type="file" id="photosInput" accept="image/*" multiple />
+          </label>
+          <label class="upload-label">
+            🎬 اختاري الفيديو
+            <input type="file" id="videoInput" accept="video/*" multiple />
+          </label>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <span>MEMORIES</span>
+        <h2>Our Beautiful Moments</h2>
+      </div>
+
+      <div id="memoriesGrid" class="memories-grid">
+        <div class="memory-card">
+          <img src="photo1.jpg" alt="Memory 1" onerror="this.src='https://placehold.co/400x500/fbe7ef/7a1c3b?text=Photo+1'" />
+          <div class="memory-caption">MOMENT 01</div>
+        </div>
+        <div class="memory-card">
+          <img src="photo2.jpg" alt="Memory 2" onerror="this.src='https://placehold.co/400x500/fbe7ef/7a1c3b?text=Photo+2'" />
+          <div class="memory-caption">MOMENT 02</div>
+        </div>
+        <div class="memory-card">
+          <img src="photo3.jpg" alt="Memory 3" onerror="this.src='https://placehold.co/400x500/fbe7ef/7a1c3b?text=Photo+3'" />
+          <div class="memory-caption">MOMENT 03</div>
+        </div>
+        <div class="memory-card">
+          <img src="photo4.jpg" alt="Memory 4" onerror="this.src='https://placehold.co/400x500/fbe7ef/7a1c3b?text=Photo+4'" />
+          <div class="memory-caption">MOMENT 04</div>
+        </div>
+        <div class="memory-card">
+          <img src="photo5.jpg" alt="Memory 5" onerror="this.src='https://placehold.co/400x500/fbe7ef/7a1c3b?text=Photo+5'" />
+          <div class="memory-caption">MOMENT 05</div>
+        </div>
+        <div class="memory-card">
+          <img src="photo6.jpg" alt="Memory 6" onerror="this.src='https://placehold.co/400x500/fbe7ef/7a1c3b?text=Photo+6'" />
+          <div class="memory-caption">MOMENT 06</div>
+        </div>
+        <div class="memory-card">
+          <img src="photo7.jpg" alt="Memory 7" onerror="this.src='https://placehold.co/400x500/fbe7ef/7a1c3b?text=Photo+7'" />
+          <div class="memory-caption">MOMENT 07</div>
+        </div>
+      </div>
+
+      <div id="letterSection" class="section-heading">
+        <span>FROM THE HEART</span>
+        <h2>رسالتي ليك</h2>
+      </div>
+
+      <div class="letter-card">
+        <div class="letter-text">حبيبي سوا سوا أنا وانت سوااا سوااا هتعدي هوااا يا هوااا يااا هوااا🥰
+كل سنه وانت طيب يا اغلى واحلى حاجه في حياتي بحبك اوي اوي انت مش متخيل مدى غلاوتك عندي بزعل اوي لما بنبعد عن بعض أنا مش عاوزه حد يبقا معايا غيرك يا حبيبي نفسي افهمك ده أنا مش مهتمه ب اي حاجه غيرك نفسي اشوفك انجح واحد في الدنيا انت مش متخيل أنا هبقا فخوره بيك ازاي نفسي امشي اقول لكل الناس ده حبيبي وجوزي اللي مبحبش غيره ولا هو بيحب غيري واختارني أنا وبس❤️
+ انت احسن واشطر واحد واكتر حد عنده طموح أنا شوفته في حياتي متمناش في حياتي حد غيرك يكون اب لعيالي وضهر وسند ليا يارب ان شاءالله تحقق كل اللي بتتمناه وكل اللي نفسك فيه قريب اوي اوي 
+ احلى واحد يتم ال ٢٩ سنه كده كده والسنه الجايه باذن الله نكون بنحتفل واحنا بنجهز بيتنا
+بحبك اوي وربنا يحفظك ويحميك ليا من كل شر ومن كل حاجه وحشه واشوفك دايما مبسوط وفرحان♥️</div>
+      </div>
+
+      <div class="section-heading">
+        <span>A MESSAGE</span>
+        <h2>🎬 Watch This</h2>
+      </div>
+
+      <div class="video-card">
+        <video id="birthdayVideo" controls playsinline>
+          <source src="video_1.mp4" type="video/mp4" />
+        </video>
+        <div class="video-switcher" id="videoSwitcher"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('startBtn').addEventListener('click', function() {
+      document.getElementById('heroScreen').classList.remove('active');
+      document.getElementById('quizScreen').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function showPopup(message, emoji) {
+      document.getElementById('popupMessage').textContent = message;
+      document.getElementById('popupEmoji').textContent = emoji || '🤬';
+      document.getElementById('popupModal').classList.add('show');
+    }
+
+    document.getElementById('retryBtn').addEventListener('click', function() {
+      document.getElementById('popupModal').classList.remove('show');
+    });
+
+    document.getElementById('submitQuizBtn').addEventListener('click', function() {
+      var q1El = document.querySelector('input[name="q1"]:checked');
+      var q2El = document.querySelector('input[name="q2"]:checked');
+      var q3El = document.querySelector('input[name="q3"]:checked');
+
+      if (!q1El || !q2El || !q3El) {
+        showPopup('بقولك جاوب عدددل واختار كل الأسئلة الأول', '🤨');
+        return;
+      }
+
+      if (q1El.value === 'messi') {
+        showPopup('طب خليه يعملك عيد ميلاد', '🤬');
+        return;
+      }
+      if (q1El.value === 'mahshi') {
+        showPopup('احترم نفسك واختار كويسسس', '🤬');
+        return;
+      }
+      if (q2El.value !== 'correct' || q3El.value !== 'correct') {
+        showPopup('بقولك جاوب عدددل', '🤬');
+        return;
+      }
+
+      document.getElementById('quizScreen').classList.remove('active');
+      document.getElementById('celebrationScreen').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('celebrateBtn').addEventListener('click', function() {
+      document.getElementById('letterSection').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('photosInput').addEventListener('change', function(event) {
+      var files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      var grid = document.getElementById('memoriesGrid');
+      grid.innerHTML = '';
+      files.forEach(function(file, index) {
+        var url = URL.createObjectURL(file);
+        var card = document.createElement('div');
+        card.className = 'memory-card';
+        card.innerHTML = '<img src="' + url + '" alt="Memory" /><div class="memory-caption">MOMENT 0' + (index + 1) + '</div>';
+        grid.appendChild(card);
+      });
+    });
+
+    document.getElementById('videoInput').addEventListener('change', function(event) {
+      var files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      var video = document.getElementById('birthdayVideo');
+      var switcher = document.getElementById('videoSwitcher');
+      switcher.innerHTML = '';
+      files.forEach(function(file, idx) {
+        var url = URL.createObjectURL(file);
+        var btn = document.createElement('button');
+        btn.className = 'vid-btn' + (idx === 0 ? ' active' : '');
+        btn.textContent = 'فيديو ' + (idx + 1);
+        btn.addEventListener('click', function() {
+          video.src = url;
+          video.load();
+          video.play().catch(function(){});
+          document.querySelectorAll('.vid-btn').forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        });
+        switcher.appendChild(btn);
+        if (idx === 0) {
+          video.src = url;
+          video.load();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
